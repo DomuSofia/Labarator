@@ -473,282 +473,80 @@ if (checklistEl) {
 /* ============================================================
    ТЕСТ
    ============================================================ */
-(function () {
-  "use strict";
+const questions = [
+  {q:"Что делает атрибут alt у картинки?", o:["Задаёт размер изображения","Показывает текст, если картинка не загрузилась","Ускоряет загрузку","Меняет цвет рамки"], a:1,
+   e:"alt — обязательный альтернативный текст: показывается при неудачной загрузке и озвучивается скринридером."},
+  {q:"Какой тег объявляет современный стандарт HTML?", o:["<html>","<!DOCTYPE html>","<meta>","<head>"], a:1,
+   e:"<!DOCTYPE html> всегда первая строка документа — без него браузер может включить «режим совместимости»."},
+  {q:"Что означает атрибут defer у <script>?", o:["Скрипт скачается позже по требованию","Скрипт выполнится после полной загрузки HTML","Скрипт выполнится первым","Скрипт запустится по клику"], a:1,
+   e:"defer откладывает выполнение до загрузки DOM — элементы уже будут доступны скрипту."},
+  {q:"Какие теги относятся к одиночным (пустым)?", o:["<div> и <span>","<br>, <img>, <input>, <meta>","<p> и <h2>","<ul> и <li>"], a:1,
+   e:"Одиночные теги не имеют закрывающего: <br>, <hr>, <img>, <input>, <meta>, <link>."},
+  {q:"Какая запись правильная по правилам вложенности?", o:["<p><strong><em>текст</strong></em></p>","<p><strong>текст</strong> и <em>акцент</em></p>","<strong><p>текст</p></strong>","<p><em><strong>текст</em></strong></p>"], a:1,
+   e:"Теги закрываются в обратном порядке открытия. Перекрёстное закрытие — ошибка разметки."},
+  {q:"Что произойдёт при попытке изменить константу: name = \"другое\";", o:["Значение изменится","Будет ошибка","Создастся новая переменная","Ничего не случится"], a:1,
+   e:"const нельзя переприсвоить — будет ошибка TypeError. Поэтому правило: начинаем с const, let — только если значение меняется."},
+  {q:"Какой современный способ собрать строку из переменных?", o:["Конкатенация через +","Шаблонная строка: `Привет, ${name}!`","Склеивание через &","Функция join()"], a:1,
+   e:"Шаблонные строки в backticks поддерживают подстановки ${...} — читается проще, чем конкатенация."},
+  {q:"Что делает DNS?", o:["Шифрует трафик","Переводит домен в IP-адрес","Хранит файлы сайта","Проверяет валидность форм"], a:1,
+   e:"DNS — «телефонная книга»: связывает понятное имя (ya.ru) с числовым IP сервера (77.88.55.242)."},
+  {q:"Какой код состояния означает «страница не найдена»?", o:["200","301","404","500"], a:2,
+   e:"404 — страница не найдена: опечатка в адресе или файл удалён. 301/302 — редирект, 500 — ошибка сервера."},
+  {q:"Какой хостинг подходит для статического сайта бесплатно?", o:["Выделенный сервер","Netlify или GitHub Pages","Только платный VPS","Локальный Live Server"], a:1,
+   e:"Статический сайт раздаёт готовые файлы — Netlify, GitHub Pages, Vercel и Cloudflare Pages делают это бесплатно."}
+];
 
-  const card = document.getElementById("quizCard");
-  if (!card) return;
-
-  const countEl    = document.getElementById("quizCount");
-  const barEl      = document.getElementById("quizBar");
-  const scoreEl    = document.getElementById("quizScore");
-  const nextBtn    = document.getElementById("quizNext");
-  const restartBtn = document.getElementById("quizRestart");
-
-  const questions = [
-    {
-      q: "Что делает DNS?",
-      options: [
-        "Шифрует данные между браузером и сервером",
-        "Переводит домен в IP-адрес",
-        "Хранит файлы сайта",
-        "Отвечает за дизайн страницы"
-      ],
-      answer: 1,
-      explain: "DNS — «телефонная книга» интернета: переводит понятное имя сайта (ya.ru) в числовой IP-адрес (77.88.55.242)."
-    },
-    {
-      q: "Чем HTTPS отличается от HTTP?",
-      options: [
-        "Скоростью загрузки",
-        "Наличием шифрования данных",
-        "Поддержкой только мобильных браузеров",
-        "Ничем, это синонимы"
-      ],
-      answer: 1,
-      explain: "HTTPS — тот же HTTP плюс шифрование (буква s — secure). Его обеспечивает SSL-сертификат; сертификаты Let's Encrypt бесплатны."
-    },
-    {
-      q: "Код состояния 404 означает…",
-      options: [
-        "Всё прошло успешно",
-        "Ресурс не найден на сервере",
-        "Ошибка на стороне сервера",
-        "Доступ запрещён"
-      ],
-      answer: 1,
-      explain: "404 Not Found — сервер жив, но запрошенного файла или страницы на нём нет. 403 — запрещено, 500 — ошибка сервера."
-    },
-    {
-      q: "Скрипт с атрибутом defer выполнится…",
-      options: [
-        "Сразу, как только браузер его встретит",
-        "После построения DOM-дерева",
-        "Только по клику пользователя",
-        "Никогда — defer отключает скрипт"
-      ],
-      answer: 1,
-      explain: "defer гарантирует: скрипт выполнится после полной загрузки HTML, когда все элементы уже есть в DOM. Поэтому его можно ставить и в <head>."
-    },
-    {
-      q: "Что браузер строит, объединив DOM и CSSOM?",
-      options: [
-        "Fetch-дерево",
-        "Render-дерево",
-        "JSON-дерево",
-        "Git-дерево"
-      ],
-      answer: 1,
-      explain: "DOM (структура) + CSSOM (правила стилей) → render tree — то, что реально видно. Дальше идут раскладка (layout) и отрисовка (paint)."
-    },
-    {
-      q: "Какие свойства анимируют, чтобы не тормозить страницу?",
-      options: [
-        "margin и width",
-        "transform и opacity",
-        "padding и border",
-        "font-size и line-height"
-      ],
-      answer: 1,
-      explain: "Изменение стилей заставляет браузер пересчитывать раскладку — это дорого. transform и opacity обрабатываются без пересчёта layout."
-    },
-    {
-      q: "Какое правило JSON верно?",
-      options: [
-        "Ключи можно писать в одинарных кавычках",
-        "После последнего элемента можно ставить запятую",
-        "В JSON допустимы комментарии",
-        "Ключи и строки — только в двойных кавычках"
-      ],
-      answer: 3,
-      explain: "В JSON ключи и строки — в двойных кавычках, комментарии и висячая запятая запрещены, а числа и true/false/null пишутся без кавычек."
-    },
-    {
-      q: "Какой метод HTTP используют, чтобы создать данные?",
-      options: ["GET", "POST", "DELETE", "HEAD"],
-      answer: 1,
-      explain: "POST — создать (отправка формы, новый комментарий). GET — получить, PUT/PATCH — обновить, DELETE — удалить."
-    },
-    {
-      q: "fetch получил ответ со статусом 404. Что произойдёт?",
-      options: [
-        "Промис перейдёт в состояние rejected",
-        "Браузер покажет ошибку вместо кода",
-        "Промис выполнится успешно — проверить надо response.ok",
-        "Запрос автоматически повторится"
-      ],
-      answer: 2,
-      explain: "fetch отклоняет промис только при сетевом сбое. Ответ 404/500 для него — «успех», поэтому вручную проверяют response.ok и при необходимости делают throw new Error()."
-    },
-    {
-      q: "Промис в состоянии pending — это значит…",
-      options: [
-        "Запрос завершился ошибкой",
-        "Данные уже получены",
-        "Запрос ещё выполняется",
-        "Промис удалён из памяти"
-      ],
-      answer: 2,
-      explain: "Три состояния промиса: pending — запрос летит, fulfilled — данные пришли, rejected — что-то пошло не так."
-    },
-    {
-      q: "Какой aria-атрибут сообщает скринридеру, открыто ли бургер-меню?",
-      options: [
-        "aria-hidden",
-        "aria-expanded",
-        "aria-selected",
-        "aria-modal"
-      ],
-      answer: 1,
-      explain: "aria-expanded показывает состояние (открыто/закрыто), aria-controls указывает, каким элементом управляет кнопка, aria-label — подпись для иконки без текста."
-    },
-    {
-      q: "Что делает команда git push?",
-      options: [
-        "Скачивает изменения с сервера",
-        "Записывает изменения в локальную историю",
-        "Отправляет локальные коммиты на удалённый сервер",
-        "Создаёт новую папку проекта"
-      ],
-      answer: 2,
-      explain: "Полный цикл: add (подготовить) → commit (записать в историю) → push (отправить на сервер). pull — забрать изменения с сервера."
-    }
-  ];
-
-  let current = 0;
-  let score = 0;
-  let answered = false;
-
-  function updateTop() {
-    if (countEl) {
-      countEl.textContent = current < questions.length
-        ? "Вопрос " + (current + 1) + " / " + questions.length
-        : "Тест завершён";
-    }
-    if (scoreEl) scoreEl.textContent = "Верно: " + score;
-    if (barEl) barEl.style.width = Math.round((current / questions.length) * 100) + "%";
-  }
-
-  function renderQuestion() {
+const quizCard = $("#quizCard"), quizCount = $("#quizCount"), quizScore = $("#quizScore"),
+      quizBar = $("#quizBar"), quizNext = $("#quizNext"), quizRestart = $("#quizRestart");
+if (quizCard && quizNext && quizRestart) {
+  let qIdx = 0, score = 0, answered = false;
+  function renderQuestion(i){
     answered = false;
-    nextBtn.disabled = true;
-    nextBtn.textContent = current === questions.length - 1
-      ? "Показать результат →"
-      : "Следующий вопрос →";
-    updateTop();
-
-    const item = questions[current];
-    card.innerHTML = "";
-
-    const qEl = document.createElement("p");
-    qEl.className = "quiz-q";
-    qEl.textContent = item.q;
-    card.appendChild(qEl);
-
-    const list = document.createElement("div");
-    list.className = "quiz-options";
-
-    item.options.forEach(function (opt, i) {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "quiz-opt";
-
-      const key = document.createElement("span");
-      key.className = "key";
-      key.textContent = String.fromCharCode(65 + i); // A, B, C, D
-
-      const label = document.createElement("span");
-      label.textContent = opt;
-
-      btn.appendChild(key);
-      btn.appendChild(label);
-      btn.addEventListener("click", function () { chooseAnswer(i); });
-      list.appendChild(btn);
+    const q = questions[i];
+    quizCard.innerHTML = `<div class="quiz-q">${q.q}</div>
+      <div class="quiz-options">${q.o.map((o, j) =>
+        `<button type="button" class="quiz-opt" data-i="${j}"><span class="key">${"АБВГ"[j]}</span><span>${o}</span></button>`).join("")}</div>
+      <div class="quiz-explain" id="quizExplain"></div>`;
+    quizCard.querySelectorAll(".quiz-opt").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (answered) return;
+        answered = true;
+        const pick = +btn.dataset.i;
+        quizCard.querySelectorAll(".quiz-opt").forEach((b, j) => {
+          b.disabled = true;
+          if (j === q.a) b.classList.add("correct");
+          else if (j === pick) b.classList.add("wrong");
+        });
+        if (pick === q.a) { score++; if (quizScore) quizScore.textContent = "Верно: " + score; }
+        const ex = $("#quizExplain");
+        if (ex) { ex.textContent = q.e; ex.classList.add("show"); }
+        quizNext.disabled = false;
+        if (quizBar) quizBar.style.width = ((i + 1) / questions.length * 100) + "%";
+      });
     });
-    card.appendChild(list);
-
-    const explain = document.createElement("div");
-    explain.className = "quiz-explain";
-    explain.id = "quizExplain";
-    card.appendChild(explain);
+    if (quizCount) quizCount.textContent = `Вопрос ${i + 1} / ${questions.length}`;
+    quizNext.disabled = true;
+    quizNext.textContent = i === questions.length - 1 ? "Показать результат →" : "Следующий вопрос →";
   }
-
-  function chooseAnswer(i) {
-    if (answered) return;
-    answered = true;
-
-    const item = questions[current];
-    const opts = card.querySelectorAll(".quiz-opt");
-    opts.forEach(function (b) { b.disabled = true; });
-
-    opts[item.answer].classList.add("correct");
-    if (i !== item.answer) {
-      opts[i].classList.add("wrong");
-    } else {
-      score++;
-    }
-
-    const explain = document.getElementById("quizExplain");
-    if (explain) {
-      explain.textContent = item.explain;
-      explain.classList.add("show");
-    }
-
-    updateTop();
-    nextBtn.disabled = false;
+  function renderResult(){
+    quizCard.innerHTML = `<div class="quiz-result">
+      <div class="result-score">${score} / ${questions.length}</div>
+      <div class="result-msg">${score >= 8 ? "Отличный результат!" : score >= 5 ? "Хорошая база, но есть пробелы" : "Стоит перечитать лекцию"}</div>
+      <p class="result-sub">${score >= 8 ? "Вы уверенно ориентируетесь в материале — переходите к плану на 90 дней." : "Прогоните тест ещё раз после повторения разделов — ответы с пояснениями уже подсказали, что освежить."}</p></div>`;
+    quizNext.disabled = true;
+    if (quizCount) quizCount.textContent = "Готово";
+    if (quizBar) quizBar.style.width = "100%";
+    if (quizScore) quizScore.textContent = "Верно: " + score;
   }
-
-  function renderResult() {
-    if (barEl) barEl.style.width = "100%";
-    if (countEl) countEl.textContent = "Тест завершён";
-    if (scoreEl) scoreEl.textContent = "Верно: " + score + " из " + questions.length;
-
-    const pct = Math.round((score / questions.length) * 100);
-    let msg, sub;
-
-    if (pct === 100) {
-      msg = "Безупречно!";
-      sub = "Все ответы верные — вы полностью усвоили материал курса.";
-    } else if (pct >= 70) {
-      msg = "Отличный результат!";
-      sub = "Основное вы усвоили. Прогоните разделы с ошибками — и будет 100%.";
-    } else if (pct >= 40) {
-      msg = "Неплохо, но есть пробелы";
-      sub = "Вернитесь к разделам «Интернет», «Данные» и «Ошибки» — там живут ответы на пропущенные вопросы.";
-    } else {
-      msg = "Стоит повторить материал";
-      sub = "Пройдитесь по лекции с начала: путь запроса, fetch и доступность — и тест поддастся.";
-    }
-
-    card.innerHTML =
-      '<div class="quiz-result">' +
-        '<div class="result-score">' + score + "/" + questions.length + "</div>" +
-        '<p class="result-msg">' + msg + "</p>" +
-        '<p class="result-sub">' + sub + "</p>" +
-      "</div>";
-
-    nextBtn.disabled = true;
-  }
-
-  nextBtn.addEventListener("click", function () {
-    if (!answered) return;
-    if (current < questions.length - 1) {
-      current++;
-      renderQuestion();
-    } else {
-      renderResult();
+  quizNext.addEventListener("click", () => {
+    if (!quizNext.disabled) {
+      qIdx++;
+      qIdx < questions.length ? renderQuestion(qIdx) : renderResult();
     }
   });
-
-  restartBtn.addEventListener("click", function () {
-    current = 0;
-    score = 0;
-    renderQuestion();
-  });
-
-  renderQuestion();
-})();
-
+  quizRestart.addEventListener("click", () => { qIdx = 0; score = 0; renderQuestion(0); });
+  renderQuestion(0);
+}
 
 /* ============================================================
    ПЛАН НА 90 ДНЕЙ
