@@ -457,104 +457,20 @@ section{padding:64px 0}
 
 
 /* ============================================================
-   BURGER AUTO-ADAPT · только меню, остальное не трогаем
+   FIX: бургер прижат к углу на телефоне
+   (остальные стили не тронуты — блок можно удалить целиком)
    ============================================================ */
-
-/* Размер бургера и шапки считается от ширины экрана автоматически */
-:root{
-  --burger-size: clamp(40px, 10.5vw, 48px);
-  --burger-line: clamp(17px, 4.6vw, 21px);
-}
-
-/* Сам бургер: размер, скругление и полоски тянутся от vw */
-.menu-btn{
-  width:var(--burger-size);
-  height:var(--burger-size);
-  border-radius:clamp(10px, 3vw, 12px);
-  -webkit-tap-highlight-color:transparent;
-  touch-action:manipulation;
-  transition:transform .15s ease, border-color .2s ease, color .2s ease;
-}
-.menu-btn span,
-.menu-btn span::before,
-.menu-btn span::after{
-  width:var(--burger-line);
-}
-.menu-btn:active{transform:scale(.9)}
-.menu-btn:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
-
-/* --- Телефон: панель, бургер и бренд подстраиваются сами --- */
 @media(max-width:760px){
-  /* Шапка ниже и компактнее на маленьких экранах */
-  :root{--nav-h: clamp(58px, 15vw, 66px)}
-  .nav{gap:10px; padding:0 clamp(10px, 3.5vw, 24px)}
-
-  /* Бренд сжимается, но не переносится */
-  .brand{gap:clamp(7px, 2vw, 12px)}
-  .brand-mark{
-    width:clamp(32px, 9vw, 40px);
-    height:clamp(32px, 9vw, 40px);
-    font-size:clamp(.78rem, 3.4vw, 1rem);
-    border-radius:clamp(9px, 2.6vw, 12px);
-  }
-  .brand-text b{font-size:clamp(.78rem, 3.4vw, .95rem)}
-
-  /* Панель: полная высота экрана минус шапка, плавное появление */
-  .nav-links{
-    top:var(--nav-h);
-    padding:calc(12px + env(safe-area-inset-top)) clamp(10px, 4vw, 16px)
-            calc(14px + env(safe-area-inset-bottom));
-    max-height:calc(100dvh - var(--nav-h));
-    max-height:calc(100vh - var(--nav-h));
-    overflow-y:auto;
-    -webkit-overflow-scrolling:touch;
-    transform:translateY(-12px);
-    opacity:0;
-    visibility:hidden;
-    pointer-events:none;
-    transition:transform .28s ease, opacity .28s ease, visibility .28s;
-  }
-  .nav-links.open{
-    transform:translateY(0);
-    opacity:1;
-    visibility:visible;
-    pointer-events:auto;
-  }
-  /* Пункты меню: крупная зона касания, шрифт от ширины экрана */
-  .nav-links a{
-    padding:clamp(12px, 3.6vw, 16px) 16px;
-    font-size:clamp(.9rem, 3.8vw, 1rem);
-    border-radius:clamp(10px, 3vw, 12px);
-  }
-  .nav-cta{
-    width:100%;
-    text-align:center;
-    margin:6px 0 0;
-    padding:clamp(12px, 3.6vw, 15px) 16px;
-  }
+  /* компактная шапка: ниже и без больших боковых отступов */
+  :root{--nav-h:58px}
+  .nav{padding:0 8px 0 14px;gap:10px}
+  /* кнопка чуть меньше и плотнее к углу */
+  .menu-btn{width:42px;height:42px;border-radius:11px;flex:0 0 auto}
+  /* выравнивание иконки по центру кнопки */
+  .menu-btn span{transform:translateY(0)}
+}
+@media(max-width:420px){
+  .nav{padding:0 6px 0 12px}
+  .menu-btn{width:40px;height:40px}
 }
 
-/* --- Совсем узкие экраны: ещё компактнее --- */
-@media(max-width:360px){
-  .nav{gap:7px}
-  .nav-links a{padding:12px 12px; font-size:.9rem}
-}
-
-/* --- Телефон в горизонтали: панель в две колонки, не скроллится бесконечно --- */
-@media(max-height:520px) and (orientation:landscape){
-  .nav-links{
-    flex-direction:row;
-    flex-wrap:wrap;
-    justify-content:center;
-    gap:6px;
-    padding:12px;
-  }
-  .nav-links a{padding:9px 12px; font-size:.85rem}
-  .nav-cta{width:auto; margin:0}
-}
-
-/* --- Планшет на границе: меню ещё влезает строкой, бургер скрыт, но готов --- */
-@media(min-width:761px) and (max-width:900px){
-  .nav-links a{padding:8px 9px; font-size:.8rem}
-  .nav{gap:12px}
-}
