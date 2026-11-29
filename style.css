@@ -366,14 +366,20 @@ padding:14px 16px;color:#cfe0ff;font-size:.9rem;margin:16px 0;
 .note b{color:var(--lime)}
 .step-list{list-style:none;counter-reset:step;display:flex;flex-direction:column;gap:10px;margin:6px 0 16px}
 .step-list li{
-counter-increment:step;display:flex;gap:14px;align-items:flex-start;
+counter-increment:step;display:block;
 background:rgba(16,26,49,.6);border:1px solid var(--line);border-radius:var(--r-sm);padding:13px 16px;
 font-size:.92rem;color:#cfe0ff;
 }
 .step-list li::before{
 content:counter(step);
-width:28px;height:28px;border-radius:50%;background:var(--grad);color:#06101c;
-font-weight:900;font-size:.8rem;display:grid;place-items:center;flex:0 0 auto;
+display:inline-flex;align-items:center;justify-content:center;
+width:28px;height:28px;min-width:28px;border-radius:50%;background:var(--grad);color:#06101c;
+font-weight:900;font-size:.8rem;
+vertical-align:middle;margin-right:12px;
+}
+/* бейджи внутри шагов живут в обычном потоке строк и умеют переноситься */
+.step-list li .ci,.step-list li code{
+white-space:normal;overflow-wrap:anywhere;word-break:break-word;max-width:100%;
 }
 .lesson-pre{
 background:#060a14;border:1px solid var(--line);border-radius:var(--r-sm);
@@ -454,7 +460,3 @@ section{padding:64px 0}
 *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
 .reveal{opacity:1;transform:none}
 }
-
-
-
-
