@@ -455,6 +455,33 @@ section{padding:64px 0}
 .reveal{opacity:1;transform:none}
 }
 
+/* ===== STEP6-FIX: шаги «Пути запроса» переносятся нормально ===== */
+#internet ol li,
+.steps-list li,
+.lesson-steps li,
+.flow-list li{
+  display:block !important;          /* текст и бейджи живут в обычном потоке строк */
+  text-align:left;
+}
+#internet ol li::before,
+.steps-list li::before,
+.lesson-steps li::before,
+.flow-list li::before{
+  display:inline-block;              /* кружок с номером просто слева от первой строки */
+  margin-right:10px;
+  vertical-align:middle;
+}
+#internet ol li code,
+.steps-list li code,
+.lesson-steps li code,
+.flow-list li code{
+  display:inline;
+  white-space:normal;                /* бейдж можно перенести */
+  word-break:break-word;
+  overflow-wrap:anywhere;
+  max-width:100%;
+}
+
 
 
 
