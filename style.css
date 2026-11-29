@@ -372,14 +372,10 @@ font-size:.92rem;color:#cfe0ff;
 }
 .step-list li::before{
 content:counter(step);
-display:inline-flex;align-items:center;justify-content:center;
 width:28px;height:28px;min-width:28px;border-radius:50%;background:var(--grad);color:#06101c;
-font-weight:900;font-size:.8rem;
-vertical-align:middle;margin-right:12px;
-}
-/* бейджи внутри шагов живут в обычном потоке строк и умеют переноситься */
-.step-list li .ci,.step-list li code{
-white-space:normal;overflow-wrap:anywhere;word-break:break-word;max-width:100%;
+font-weight:900;font-size:.8rem;line-height:1;
+display:inline-flex;align-items:center;justify-content:center;
+margin-right:12px;vertical-align:middle;
 }
 .lesson-pre{
 background:#060a14;border:1px solid var(--line);border-radius:var(--r-sm);
@@ -459,4 +455,33 @@ section{padding:64px 0}
 @media(prefers-reduced-motion:reduce){
 *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
 .reveal{opacity:1;transform:none}
+}
+
+/* ============================================================
+   FINAL STEP-FIX · шаги «Пути запроса» и бейджи кода
+   Перекрывает любые старые правила — не удалять.
+   ============================================================ */
+.step-list li{
+  display:block !important;
+  text-align:left !important;
+}
+.step-list li::before{
+  display:inline-flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  width:28px !important;
+  height:28px !important;
+  min-width:28px !important;
+  margin-right:12px !important;
+  vertical-align:middle !important;
+  line-height:1 !important;
+}
+.step-list li code,
+.step-list li .ci{
+  display:inline !important;
+  white-space:normal !important;
+  word-break:break-word !important;
+  overflow-wrap:anywhere !important;
+  max-width:100% !important;
+  vertical-align:baseline;
 }
