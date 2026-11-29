@@ -455,31 +455,62 @@ section{padding:64px 0}
 .reveal{opacity:1;transform:none}
 }
 
-/* ===== STEP6-FIX: шаги «Пути запроса» переносятся нормально ===== */
-#internet ol li,
-.steps-list li,
-.lesson-steps li,
-.flow-list li{
-  display:block !important;          /* текст и бейджи живут в обычном потоке строк */
+/* ============================================================
+   OVERFLOW-FIX · длинный текст и код переносятся, ничего не вылезает
+   ============================================================ */
+
+/* 1. Строчный код (URL, имена файлов) умеет переноситься */
+code{
+  white-space:normal !important;
+  overflow-wrap:anywhere !important;
+  word-break:break-word !important;
+  max-width:100% !important;
+}
+/* код внутри pre-блоков сохраняет переносы строк */
+pre code{
+  white-space:pre-wrap !important;
+}
+
+/* 2. Ячейки таблиц: код внутри переносится, таблица не распирается */
+td,th{overflow-wrap:anywhere;word-break:break-word}
+td code,th code{white-space:normal !important}
+
+/* 3. На телефоне таблица компактнее: колонки делят ширину поровну */
+@media(max-width:760px){
+  table{table-layout:fixed;width:100%}
+}
+
+/* 4. Шаги «Пути запроса»: обычный поток строк, номер слева */
+#internet ol li,.steps-list li,.lesson-steps li,.flow-list li{
+  display:block !important;
   text-align:left;
 }
-#internet ol li::before,
-.steps-list li::before,
-.lesson-steps li::before,
-.flow-list li::before{
-  display:inline-block;              /* кружок с номером просто слева от первой строки */
+#internet ol li::before,.steps-list li::before,.lesson-steps li::before,.flow-list li::before{
+  display:inline-block;
   margin-right:10px;
   vertical-align:middle;
 }
-#internet ol li code,
-.steps-list li code,
-.lesson-steps li code,
-.flow-list li code{
-  display:inline;
-  white-space:normal;                /* бейдж можно перенести */
-  word-break:break-word;
-  overflow-wrap:anywhere;
-  max-width:100%;
+
+/* 5. Страховка: контент не шире экрана */
+main .wrap,section .wrap{max-width:100%}
+
+
+/* ============================================================
+   FIX: бургер прижат к углу на телефоне
+   (остальные стили не тронуты — блок можно удалить целиком)
+   ============================================================ */
+@media(max-width:760px){
+  /* компактная шапка: ниже и без больших боковых отступов */
+  :root{--nav-h:58px}
+  .nav{padding:0 8px 0 14px;gap:10px}
+  /* кнопка чуть меньше и плотнее к углу */
+  .menu-btn{width:42px;height:42px;border-radius:11px;flex:0 0 auto}
+  /* выравнивание иконки по центру кнопки */
+  .menu-btn span{transform:translateY(0)}
+}
+@media(max-width:420px){
+  .nav{padding:0 6px 0 12px}
+  .menu-btn{width:40px;height:40px}
 }
 
 
