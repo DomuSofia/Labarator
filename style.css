@@ -423,7 +423,7 @@ font-size:.86rem;font-weight:650;box-shadow:0 10px 40px rgba(0,0,0,.5);opacity:0
 }
 @media(max-width:760px){
 :root{--nav-h:66px}
-.menu-btn{display:grid;place-items:center}
+.menu-btn{display:grid;place-items:center;margin-left:0}
 .nav-links{
 position:fixed;top:var(--nav-h);left:0;right:0;flex-direction:column;align-items:stretch;gap:6px;
 background:rgba(7,11,22,.97);backdrop-filter:blur(20px);padding:16px;
